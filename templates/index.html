@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق إنشاء تقارير الإجازات المرضية</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <h1>تطبيق إنشاء تقارير الإجازات المرضية</h1>
+            <nav class="top-nav">
+                <a href="{{ url_for('form') }}">إنشاء تقرير</a>
+                {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">لوحة الإدارة</a>{% endif %}
+                <a href="{{ url_for('logout') }}">تسجيل الخروج</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <div class="main-content hero-card">
+            <h2>مرحبًا {{ g.user.full_name if g.user else '' }}</h2>
+            <p>يمكنك إنشاء تقرير جديد، تحويل التاريخ من الهجري إلى الميلادي والعكس، وترجمة الحقول العربية إلى الإنجليزية قبل توليد التقرير.</p>
+            <div class="actions">
+                <a href="{{ url_for('form') }}" class="btn">إنشاء تقرير جديد</a>
+                {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin_users') }}" class="btn btn-secondary">إدارة المستخدمين</a>{% endif %}
+            </div>
+        </div>
+    </main>
+    <footer class="footer">
+        <div class="container"><p>تطبيق تقرير الإجازة المرضية &copy; 2026</p></div>
+    </footer>
+</body>
+</html>

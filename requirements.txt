@@ -1,0 +1,15 @@
+# متطلبات تطبيق الويب
+setuptools
+Flask
+python-pptx
+Werkzeug
+Flask-Babel
+Flask-WTF
+WTForms
+Pillow
+gunicorn
+Flask-Cors
+hijridate
+openai
+pytest
+pytest-flask

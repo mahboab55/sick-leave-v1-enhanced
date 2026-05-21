@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتائج التقرير - تطبيق تقرير الإجازة المرضية</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <h1>نتائج التقرير</h1>
+            <nav class="top-nav">
+                <a href="{{ url_for('index') }}">الرئيسية</a>
+                <a href="{{ url_for('form') }}">تقرير جديد</a>
+                {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">لوحة الإدارة</a>{% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <div class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% if error %}
+            <div class="alert alert-error"><p>{{ error }}</p></div>
+            <div class="actions"><a href="{{ url_for('form') }}" class="btn btn-secondary">العودة للنموذج</a></div>
+            {% else %}
+            <div class="result-section">
+                <h2>تم إنشاء التقرير بنجاح</h2>
+                <div class="result-summary table-wrap">
+                    <h3>ملخص البيانات</h3>
+                    <table class="data-table">
+                        <tbody>
+                            <tr><th>الرمز العشوائي</th><td>{{ data.random_code }}</td></tr>
+                            <tr><th>الاسم بالعربية</th><td>{{ data.name }}</td></tr>
+                            <tr><th>الاسم بالإنجليزية</th><td dir="ltr">{{ data.name_en }}</td></tr>
+                            <tr><th>رقم الهوية</th><td>{{ data.id_number }}</td></tr>
+                            <tr><th>جهة العمل</th><td>{{ data.employer }}</td></tr>
+                            <tr><th>تاريخ الدخول</th><td>{{ data.admission_date }} هـ / <span dir="ltr">{{ data.admission_date_en }}</span> م</td></tr>
+                            <tr><th>تاريخ الخروج</th><td>{{ data.discharge_date }} هـ / <span dir="ltr">{{ data.discharge_date_en }}</span> م</td></tr>
+                            <tr><th>تاريخ الإصدار</th><td><span dir="ltr">{{ data.issue_date }}</span> م{% if data.issue_date_hijri %} / {{ data.issue_date_hijri }} هـ{% endif %}</td></tr>
+                            <tr><th>المستشفى</th><td>{{ data.hospital_name }} / <span dir="ltr">{{ data.hospital_name_en }}</span></td></tr>
+                            <tr><th>الطبيب المعالج</th><td>{{ data.physician_name }} / <span dir="ltr">{{ data.physician_name_en }}</span></td></tr>
+                            <tr><th>المسمى الوظيفي</th><td>{{ data.physician_title }} / <span dir="ltr">{{ data.physician_title_en }}</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="download-section">
+                    <h3>تنزيل التقرير</h3>
+                    {% if output_pdf %}
+                    <a href="{{ url_for('download_file', filename=output_pdf) }}" class="btn">تنزيل التقرير بصيغة PDF</a>
+                    {% else %}
+                    <div class="alert alert-error">لم يتم إنشاء PDF لأن أداة التحويل غير متاحة في البيئة الحالية، ويمكن تنزيل ملف PowerPoint.</div>
+                    {% endif %}
+                    <a href="{{ url_for('download_file', filename=output_pptx) }}" class="btn btn-secondary">تنزيل التقرير بصيغة PowerPoint</a>
+                </div>
+                <div class="actions">
+                    <a href="{{ url_for('form') }}" class="btn btn-secondary">إنشاء تقرير جديد</a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline">العودة إلى الصفحة الرئيسية</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+    <footer class="footer"><div class="container"><p>تطبيق تقرير الإجازة المرضية &copy; 2026</p></div></footer>
+</body>
+</html>

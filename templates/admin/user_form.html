@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'تعديل مستخدم' if user else 'إضافة مستخدم' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<header class="header"><div class="container header-content"><h1>{{ 'تعديل مستخدم' if user else 'إضافة مستخدم' }}</h1><nav class="top-nav"><a href="{{ url_for('admin_users') }}">المستخدمون</a><a href="{{ url_for('index') }}">الرئيسية</a></nav></div></header>
+<main class="container">
+<div class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    <form method="post">
+        <div class="form-row"><div class="form-col"><div class="form-group"><label for="username">اسم المستخدم</label><input class="form-control" id="username" name="username" value="{{ user.username if user else '' }}" required></div></div><div class="form-col"><div class="form-group"><label for="full_name">الاسم الكامل</label><input class="form-control" id="full_name" name="full_name" value="{{ user.full_name if user else '' }}" required></div></div></div>
+        <div class="form-row"><div class="form-col"><div class="form-group"><label for="password">كلمة المرور {% if user %}(اتركها فارغة إذا لا تريد تغييرها){% endif %}</label><input class="form-control" id="password" name="password" type="password" {% if not user %}required{% endif %}></div></div><div class="form-col"><div class="form-group"><label for="role">الدور</label><select class="form-control" id="role" name="role"><option value="user" {% if user and user.role == 'user' %}selected{% endif %}>مستخدم</option><option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>مدير</option></select></div></div></div>
+        <div class="form-group checkbox-row"><input type="checkbox" id="is_active" name="is_active" {% if not user or user.is_active %}checked{% endif %}><label for="is_active">الحساب نشط</label></div>
+        <div class="form-actions"><button class="btn" type="submit">حفظ</button><a class="btn btn-secondary" href="{{ url_for('admin_users') }}">إلغاء</a></div>
+    </form>
+</div>
+</main>
+</body>
+</html>

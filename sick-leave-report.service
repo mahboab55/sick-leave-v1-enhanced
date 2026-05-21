@@ -1,0 +1,12 @@
+[Unit]
+Description=تطبيق تقرير الإجازة المرضية
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/flask_project
+ExecStart=/usr/bin/python3 app_for_deployment.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

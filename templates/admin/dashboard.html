@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<header class="header"><div class="container header-content"><h1>لوحة الإدارة</h1><nav class="top-nav"><a href="{{ url_for('index') }}">الرئيسية</a><a href="{{ url_for('admin_users') }}">المستخدمون</a><a href="{{ url_for('logout') }}">خروج</a></nav></div></header>
+<main class="container">
+    <div class="main-content">
+        <h2>ملخص النظام</h2>
+        <div class="stats-grid">
+            <div class="stat-card"><span>{{ stats.users }}</span><strong>إجمالي المستخدمين</strong></div>
+            <div class="stat-card"><span>{{ stats.active_users }}</span><strong>المستخدمون النشطون</strong></div>
+            <div class="stat-card"><span>{{ stats.admins }}</span><strong>المديرون</strong></div>
+        </div>
+        <div class="actions"><a href="{{ url_for('admin_user_new') }}" class="btn">إضافة مستخدم</a><a href="{{ url_for('admin_users') }}" class="btn btn-secondary">إدارة المستخدمين</a></div>
+    </div>
+</main>
+</body>
+</html>

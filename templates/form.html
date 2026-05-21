@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء تقرير جديد - تطبيق تقرير الإجازة المرضية</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <h1>إنشاء تقرير جديد</h1>
+            <nav class="top-nav">
+                <a href="{{ url_for('index') }}">الرئيسية</a>
+                {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">لوحة الإدارة</a>{% endif %}
+                <a href="{{ url_for('logout') }}">تسجيل الخروج</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <div class="notice-box">
+                <strong>تحويل وترجمة تلقائية:</strong>
+                عند إدخال التاريخ الهجري أو الميلادي يمكن تحويله مباشرة بالاتجاهين. كما يمكن ترجمة الحقول العربية إلى الإنجليزية عبر زر الترجمة بجانب كل حقل.
+            </div>
+
+            <div class="steps">
+                <div class="step active">البيانات الشخصية</div>
+                <div class="step">البيانات الطبية</div>
+                <div class="step">معلومات المستشفى</div>
+                <div class="step">الصورة والمعاينة</div>
+            </div>
+            
+            <form action="{{ url_for('submit_form') }}" method="post" enctype="multipart/form-data" id="report-form">
+                <div class="form-step" id="step-1">
+                    <h2>البيانات الشخصية</h2>
+                    
+                    <div class="form-group">
+                        <label for="random_code">الرمز العشوائي:</label>
+                        <input type="text" id="random_code" name="random_code" class="form-control" readonly>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="name">الاسم (بالعربية):</label>
+                                <div class="input-action">
+                                    <input type="text" id="name" name="name" class="form-control" required>
+                                    <button type="button" class="btn btn-small btn-translate" data-source="name" data-target="name_en" data-field="patient_name">ترجمة</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="name_en">الاسم (بالإنجليزية):</label>
+                                <input type="text" id="name_en" name="name_en" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_number">رقم الهوية:</label>
+                        <input type="text" id="id_number" name="id_number" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employer">جهة العمل:</label>
+                        <input type="text" id="employer" name="employer" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="medical_file_number">عدد الأيام:</label>
+                        <input type="text" id="medical_file_number" name="medical_file_number" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-next">التالي</button>
+                    </div>
+                </div>
+                
+                <div class="form-step" id="step-2" style="display: none;">
+                    <h2>البيانات الطبية</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="admission_date">تاريخ الدخول (هجري):</label>
+                                <div class="input-action">
+                                    <input type="text" id="admission_date" name="admission_date" class="form-control hijri-date" placeholder="1446-10-20" required>
+                                    <button type="button" class="btn btn-small btn-convert-date" data-source-calendar="hijri" data-source="admission_date" data-target="admission_date_en">تحويل</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="admission_date_en">تاريخ الدخول (ميلادي):</label>
+                                <div class="input-action">
+                                    <input type="text" id="admission_date_en" name="admission_date_en" class="form-control gregorian-date" placeholder="20-04-2025" required>
+                                    <button type="button" class="btn btn-small btn-convert-date" data-source-calendar="gregorian" data-source="admission_date_en" data-target="admission_date">تحويل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="discharge_date">تاريخ الخروج (هجري):</label>
+                                <div class="input-action">
+                                    <input type="text" id="discharge_date" name="discharge_date" class="form-control hijri-date" placeholder="1446-10-21" required>
+                                    <button type="button" class="btn btn-small btn-convert-date" data-source-calendar="hijri" data-source="discharge_date" data-target="discharge_date_en">تحويل</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="discharge_date_en">تاريخ الخروج (ميلادي):</label>
+                                <div class="input-action">
+                                    <input type="text" id="discharge_date_en" name="discharge_date_en" class="form-control gregorian-date" placeholder="21-04-2025" required>
+                                    <button type="button" class="btn btn-small btn-convert-date" data-source-calendar="gregorian" data-source="discharge_date_en" data-target="discharge_date">تحويل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="issue_date">تاريخ إصدار التقرير (ميلادي):</label>
+                                <div class="input-action">
+                                    <input type="text" id="issue_date" name="issue_date" class="form-control gregorian-date" placeholder="21-04-2025" required>
+                                    <button type="button" class="btn btn-small btn-convert-date" data-source-calendar="gregorian" data-source="issue_date" data-target="issue_date_hijri">تحويل</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="issue_date_hijri">تاريخ إصدار التقرير (هجري):</label>
+                                <div class="input-action">
+                                    <input type="text" id="issue_date_hijri" name="issue_date_hijri" class="form-control hijri-date" placeholder="1446-10-21">
+                                    <button type="button" class="btn btn-small btn-convert-date" data-source-calendar="hijri" data-source="issue_date_hijri" data-target="issue_date">تحويل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="time_date">الوقت والتاريخ:</label>
+                        <input type="text" id="time_date" name="time_date" class="form-control" readonly>
+                        <small class="form-text">يتم إنشاء هذا الحقل تلقائيًا بتنسيق: 11:00PM - Sunday, 20 April 2025</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-prev" data-step="2">السابق</button>
+                        <button type="button" class="btn btn-next">التالي</button>
+                    </div>
+                </div>
+                
+                <div class="form-step" id="step-3" style="display: none;">
+                    <h2>معلومات المستشفى</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="hospital_name">اسم المستشفى (بالعربية):</label>
+                                <div class="input-action">
+                                    <input type="text" id="hospital_name" name="hospital_name" class="form-control" required>
+                                    <button type="button" class="btn btn-small btn-translate" data-source="hospital_name" data-target="hospital_name_en" data-field="hospital_name">ترجمة</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="hospital_name_en">اسم المستشفى (بالإنجليزية):</label>
+                                <input type="text" id="hospital_name_en" name="hospital_name_en" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="physician_name">اسم الطبيب المعالج (بالعربية):</label>
+                                <div class="input-action">
+                                    <input type="text" id="physician_name" name="physician_name" class="form-control" required>
+                                    <button type="button" class="btn btn-small btn-translate" data-source="physician_name" data-target="physician_name_en" data-field="physician_name">ترجمة</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="physician_name_en">اسم الطبيب المعالج (بالإنجليزية):</label>
+                                <input type="text" id="physician_name_en" name="physician_name_en" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="physician_title">المسمى الوظيفي للطبيب (بالعربية):</label>
+                                <div class="input-action">
+                                    <input type="text" id="physician_title" name="physician_title" class="form-control" required>
+                                    <button type="button" class="btn btn-small btn-translate" data-source="physician_title" data-target="physician_title_en" data-field="physician_title">ترجمة</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="physician_title_en">المسمى الوظيفي للطبيب (بالإنجليزية):</label>
+                                <input type="text" id="physician_title_en" name="physician_title_en" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="license_number">رقم الترخيص الطبي:</label>
+                        <input type="text" id="license_number" name="license_number" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-prev" data-step="3">السابق</button>
+                        <button type="button" class="btn btn-next">التالي</button>
+                    </div>
+                </div>
+                
+                <div class="form-step" id="step-4" style="display: none;">
+                    <h2>الصورة والمعاينة</h2>
+                    
+                    <div class="form-group">
+                        <label for="image">الصورة (لاستبدال gg_gg):</label>
+                        <div class="file-upload">
+                            <label for="image" class="file-upload-label">اختر صورة</label>
+                            <input type="file" id="image" name="image" accept="image/*">
+                        </div>
+                        <div class="image-preview">
+                            <img id="image-preview" src="#" alt="معاينة الصورة" style="display: none; max-width: 300px; margin-top: 10px;">
+                        </div>
+                        <small class="form-text">اختياري: يمكنك رفع صورة لاستبدالها في التقرير.</small>
+                    </div>
+                    
+                    <div class="form-info">
+                        <p>سيتم استخدام قالب التقرير المدمج مع النظام تلقائيًا.</p>
+                        <p>بعد الضغط على "إنشاء التقرير" سيتم إنشاء التقرير بصيغة PowerPoint، ومحاولة إنشاء PDF إذا كانت أداة التحويل متاحة على الخادم.</p>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-prev" data-step="4">السابق</button>
+                        <button type="submit" class="btn">إنشاء التقرير</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>تطبيق تقرير الإجازة المرضية &copy; 2026</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
