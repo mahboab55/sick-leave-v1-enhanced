@@ -13,3 +13,4 @@ hijridate
 openai
 pytest
 pytest-flask
+qrcode[pil]

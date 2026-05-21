@@ -29,6 +29,8 @@ try:
 except Exception:  # pragma: no cover
     OpenAI = None
 
+from utils.qr_generator import generate_qr_code, save_qr_code, get_qr_code_bytes
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 DOWNLOAD_FOLDER = os.path.join(BASE_DIR, "static", "downloads")
@@ -607,6 +609,49 @@ def admin_user_toggle(user_id):
         db.commit()
         flash("تم تحديث حالة المستخدم.", "success")
     return redirect(url_for("admin_users"))
+
+
+# =============================
+# مسارات التحقق والباركود
+# =============================
+@app.route("/verify/<report_code>")
+def verify_report(report_code):
+    """
+    صفحة التحقق من صحة التقرير باستخدام الرمز
+    """
+    return render_template("verify.html", report_code=report_code)
+
+
+@app.route("/api/generate-qr", methods=["POST"])
+@login_required
+def api_generate_qr():
+    """
+    توليد رمز QR للتقرير
+    """
+    try:
+        payload = request.get_json(silent=True) or request.form
+        report_code = payload.get("report_code", "")
+        
+        if not report_code:
+            return jsonify({"ok": False, "error": "رمز التقرير مطلوب"}), 400
+        
+        # إنشاء رابط التحقق
+        verify_url = url_for("verify_report", report_code=report_code, _external=True)
+        
+        # توليد الباركود
+        qr_bytes = get_qr_code_bytes(verify_url)
+        
+        # تحويل البيانات الثنائية إلى base64 للإرسال
+        import base64
+        qr_base64 = base64.b64encode(qr_bytes.getvalue()).decode('utf-8')
+        
+        return jsonify({
+            "ok": True,
+            "qr_code": f"data:image/png;base64,{qr_base64}",
+            "verify_url": verify_url
+        })
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
 
 
 @app.route("/static/<path:filename>")
