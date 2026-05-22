@@ -592,7 +592,7 @@ def api_translate():
 @app.route("/submit", methods=["POST"])
 @login_required
 def submit_form():
-    template_path = os.path.join(app.config["TEMPLATE_FOLDER"], "inputt.pptx")
+    template_path = os.path.join(BASE_DIR, "static", "sickleave.pptx")
 
     image_path = None
     if "image" in request.files:
@@ -664,26 +664,30 @@ def submit_form():
         output_pdf_path = os.path.join(app.config["DOWNLOAD_FOLDER"], output_pdf_filename)
 
         full_image_path = os.path.join(BASE_DIR, "static", image_path) if image_path else None
+        # حساب مدة الإجازة
+        duration_days = form_data["medical_file_number"] or "1"
+        duration_en = f"{duration_days} day(s)"
+        duration_ar = f"{duration_days} يوم"
+        
+        # تحويل تواريخ الهجري للعرض
+        hijri_range = f"({form_data['admission_date']} الى {form_data['discharge_date']})"
+
         placeholders = {
-            "الرمز": form_data["random_code"],
-            "تاريخ_دخول": form_data["admission_date"],
-            "تاريخ_خروج": form_data["discharge_date"],
-            "تاريخ_اصدار": form_data["issue_date"],
-            "الاسم": form_data["name"],
-            "هويهه": form_data["id_number"],
-            "جهة_عمل": form_data["employer"],
-            "طبيب_معالج": form_data["physician_name"],
-            "مسما": form_data["physician_title"],
-            "num": form_data["medical_file_number"],
-            "dat_in": form_data["admission_date_en"],
-            "dat_out": form_data["discharge_date_en"],
-            "name_en": form_data["name_en"],
-            "name_doc": form_data["physician_name_en"],
-            "postii": form_data["physician_title_en"],
-            "مستشفى_اسم": form_data["hospital_name"],
-            "hospital_name": form_data["hospital_name_en"],
-            "ترخيصص": form_data["license_number"],
-            "time_date": form_data["time_date"],
+            "[[LEAVE_ID]]": form_data["random_code"],
+            "[[DATE]]": form_data["admission_date_en"],
+            "[[ISSUE_DATE]]": form_data["time_date"],
+            "[[NAME]]": form_data["name_en"],
+            "[[NAME_AR]]": form_data["name"],
+            "[[NATIONAL_ID]]": form_data["id_number"],
+            "[[EMPLOYER]]": form_data["employer"], # سأفترض حالياً أنها إنجليزية أو سيتم ترجمتها
+            "[[EMPLOYER_AR]]": form_data["employer"],
+            "[[DOCTOR]]": form_data["physician_name_en"],
+            "[[DOCTOR_AR]]": form_data["physician_name"],
+            "[[POSITION]]": form_data["physician_title_en"],
+            "[[POSITION_AR]]": form_data["physician_title"],
+            "[[DURATION_EN]]": duration_en,
+            "[[DURATION_AR]]": duration_ar,
+            "[[HIJRI_DATES]]": hijri_range,
         }
 
         process_pptx(template_path, output_pptx_path, placeholders, full_image_path)
