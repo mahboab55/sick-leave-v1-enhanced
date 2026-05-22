@@ -31,6 +31,8 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
+        
+        {% block content %}
         <div class="main-content hero-card">
             <h2>مرحبًا {{ g.user.full_name if g.user else '' }}</h2>
             <p>يمكنك إنشاء تقرير جديد، تحويل التاريخ من الهجري إلى الميلادي والعكس، وترجمة الحقول العربية إلى الإنجليزية قبل توليد التقرير.</p>
@@ -69,6 +71,7 @@
             </div>
         </div>
         {% endif %}
+        {% endblock %}
     </main>
     <footer class="footer">
         <div class="container"><p>تطبيق تقرير الإجازة المرضية &copy; 2026</p></div>
