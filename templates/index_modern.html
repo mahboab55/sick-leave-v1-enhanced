@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق إنشاء تقارير الإجازات المرضية</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-content">
+            <h1>🏥 تطبيق تقارير الإجازات المرضية</h1>
+            <nav class="top-nav">
+                <a href="{{ url_for('index') }}">🏠 الرئيسية</a>
+                <a href="{{ url_for('form') }}">📝 إنشاء تقرير</a>
+                <a href="{{ url_for('my_records') }}">📋 سجلاتي</a>
+                {% if g.user and g.user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">⚙️ الإدارة</a>
+                <a href="{{ url_for('admin_records') }}">📊 كل السجلات</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">🚪 خروج</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'error' if category == 'error' else 'info' }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Hero Section -->
+        <div class="main-content hero-card">
+            <h2>مرحباً {{ g.user.full_name if g.user else 'الزائر' }} 👋</h2>
+            <p>منصة احترافية لإنشاء وإدارة تقارير الإجازات المرضية بسهولة وأمان</p>
+            
+            <!-- Quick Actions -->
+            <div class="actions">
+                <a href="{{ url_for('form') }}" class="btn btn-lg">
+                    <span>📝</span> إنشاء تقرير جديد
+                </a>
+                <a href="{{ url_for('my_records') }}" class="btn btn-info btn-lg">
+                    <span>📋</span> عرض سجلاتي
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        {% if g.user %}
+        <div class="stats-grid mt-5">
+            <div class="stat-card">
+                <div class="number">{{ user_records_count | default(0) }}</div>
+                <div class="label">تقاريري</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ total_records_count | default(0) }}</div>
+                <div class="label">إجمالي التقارير</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ active_users_count | default(0) }}</div>
+                <div class="label">المستخدمون النشطون</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Records Section -->
+        {% if recent_leaves %}
+        <div class="main-content mt-5">
+            <h3 style="color: #059669; margin-bottom: 1.5rem; font-size: 1.5rem;">📌 آخر التقارير المضافة</h3>
+            
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>🔑 الرمز</th>
+                            <th>👤 المريض</th>
+                            <th>🏥 المستشفى</th>
+                            <th>📅 التاريخ</th>
+                            <th>⚡ الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in recent_leaves %}
+                        <tr>
+                            <td><code style="background: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">{{ leave.random_code }}</code></td>
+                            <td>{{ leave.patient_name }}</td>
+                            <td>{{ leave.hospital_name }}</td>
+                            <td>{{ leave.issue_date }}</td>
+                            <td>
+                                <div class="actions-cell">
+                                    <a href="{{ url_for('edit_record', record_id=leave.id) }}" class="btn btn-sm btn-info">تعديل</a>
+                                    <a href="{{ url_for('view_record', record_id=leave.id) }}" class="btn btn-sm">عرض</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="actions mt-4">
+                <a href="{{ url_for('my_records') }}" class="btn btn-outline">عرض جميع السجلات →</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="main-content mt-5" style="text-align: center; padding: 3rem 2rem;">
+            <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 1.5rem;">
+                لم تقم بإنشاء أي تقارير حتى الآن
+            </p>
+            <a href="{{ url_for('form') }}" class="btn btn-lg">
+                <span>📝</span> ابدأ بإنشاء تقرير الآن
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Features Section -->
+        <div class="main-content mt-5">
+            <h3 style="color: #059669; margin-bottom: 1.5rem; font-size: 1.5rem;">✨ المميزات الرئيسية</h3>
+            
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📄</div>
+                        <h4 style="color: #059669; margin-bottom: 0.5rem;">إنشاء تقارير احترافية</h4>
+                        <p style="color: #6b7280; font-size: 0.9rem;">إنشاء تقارير مرضية بصيغة PDF و PPTX احترافية</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔄</div>
+                        <h4 style="color: #059669; margin-bottom: 0.5rem;">ترجمة تلقائية</h4>
+                        <p style="color: #6b7280; font-size: 0.9rem;">ترجمة آلية من العربية إلى الإنجليزية</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📱</div>
+                        <h4 style="color: #059669; margin-bottom: 0.5rem;">متوافق مع جميع الأجهزة</h4>
+                        <p style="color: #6b7280; font-size: 0.9rem;">تصميم متجاوب يعمل على الجوال والكمبيوتر</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔐</div>
+                        <h4 style="color: #059669; margin-bottom: 0.5rem;">آمن وموثوق</h4>
+                        <p style="color: #6b7280; font-size: 0.9rem;">حماية البيانات والتشفير الآمن</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📊</div>
+                        <h4 style="color: #059669; margin-bottom: 0.5rem;">إدارة متقدمة</h4>
+                        <p style="color: #6b7280; font-size: 0.9rem;">لوحة تحكم شاملة للإدارة والتقارير</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚡</div>
+                        <h4 style="color: #059669; margin-bottom: 0.5rem;">سريع وفعال</h4>
+                        <p style="color: #6b7280; font-size: 0.9rem;">معالجة سريعة وتنزيل فوري للملفات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 تطبيق تقرير الإجازة المرضية | جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <script>
+        // إغلاق الرسائل تلقائياً بعد 5 ثوان
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.animation = 'slideUp 0.3s ease-out forwards';
+                    setTimeout(() => alert.remove(), 300);
+                }, 5000);
+            });
+        });
+
+        // إضافة تأثير عند التمرير
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-4px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+
+        @keyframes slideUp {
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -75,3 +75,11 @@ nohup: ignoring input
 127.0.0.1 - - [22/May/2026 18:46:09] "[32mGET /admin/records HTTP/1.1[0m" 302 -
 127.0.0.1 - - [22/May/2026 18:46:10] "[32mGET / HTTP/1.1[0m" 302 -
 127.0.0.1 - - [22/May/2026 18:46:10] "GET /login?next=/ HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/sick-leave-v1-stable/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 135-909-197
+ * Detected change in '/home/ubuntu/sick-leave-v1-stable/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 135-909-197

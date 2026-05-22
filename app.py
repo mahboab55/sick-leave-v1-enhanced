@@ -423,12 +423,31 @@ def logout():
 @login_required
 def index():
     db = get_db()
+    
+    # جلب الإحصائيات للواجهة المحدثة
+    user_records_count = db.execute(
+        "SELECT COUNT(*) AS count FROM sick_leaves WHERE user_id = ?", (g.user["id"],)
+    ).fetchone()["count"]
+    
+    total_records_count = db.execute("SELECT COUNT(*) AS count FROM sick_leaves").fetchone()["count"]
+    
+    active_users_count = db.execute(
+        "SELECT COUNT(*) AS count FROM users WHERE is_active = 1"
+    ).fetchone()["count"]
+    
     # جلب آخر 5 سجلات للمستخدم الحالي
     recent_leaves = db.execute(
         "SELECT * FROM sick_leaves WHERE user_id = ? ORDER BY created_at DESC LIMIT 5",
         (g.user["id"],)
     ).fetchall()
-    return render_template("index.html", recent_leaves=recent_leaves)
+    
+    return render_template(
+        "index_modern.html",
+        recent_leaves=recent_leaves,
+        user_records_count=user_records_count,
+        total_records_count=total_records_count,
+        active_users_count=active_users_count
+    )
 
 @app.route("/my-records")
 @login_required
@@ -709,7 +728,33 @@ def submit_form():
 @app.route("/download/<filename>")
 @login_required
 def download_file(filename):
-    return send_from_directory(app.config["DOWNLOAD_FOLDER"], filename, as_attachment=True)
+    try:
+        from utils.file_handler import DownloadManager, FileHandler
+        
+        # التحقق من أن اسم الملف آمن
+        if not FileHandler.is_allowed_file(filename):
+            flash("نوع الملف غير مسموح", "error")
+            return redirect(url_for("index"))
+        
+        # إنشاء مدير التنزيلات
+        dm = DownloadManager(app.config["DOWNLOAD_FOLDER"])
+        
+        # تحضير الملف للتنزيل
+        file_info, error = dm.prepare_download(filename)
+        if error:
+            flash(f"خطأ: {error}", "error")
+            return redirect(url_for("index"))
+        
+        # تنزيل الملف
+        return send_from_directory(
+            app.config["DOWNLOAD_FOLDER"],
+            filename,
+            as_attachment=True,
+            mimetype=file_info['mime_type']
+        )
+    except Exception as e:
+        flash(f"خطأ في التنزيل: {str(e)}", "error")
+        return redirect(url_for("index"))
 
 
 # -----------------------------
