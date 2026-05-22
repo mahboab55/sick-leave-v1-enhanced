@@ -42,7 +42,8 @@ def process_pptx(input_path, output_path, placeholders, image_path=None):
             image_path = None
         
         # استخدام ملف قالب ثابت إذا كان ملف الإدخال غير متاح
-        template_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static','js', 'inputt.pptx')
+        # تم تحديث القالب إلى sickleave.pptx في مجلد static الرئيسي
+        template_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'sickleave.pptx')
         if not os.path.exists(input_path) and os.path.exists(template_path):
             logger.info(f"استخدام ملف القالب الثابت: {template_path}")
             input_path = template_path
