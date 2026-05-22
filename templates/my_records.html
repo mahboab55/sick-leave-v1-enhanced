@@ -1,0 +1,67 @@
+{% extends "index.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>سجلاتي (الإجازات المرضية)</h2>
+        <a href="{{ url_for('form') }}" class="btn" style="background-color: #43A047; color: white;">إضافة إجازة جديدة</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }}" style="padding: 15px; margin-bottom: 20px; border-radius: 4px; {% if category == 'error' %}background-color: #FFCDD2; color: #D32F2F;{% else %}background-color: #DCEDC8; color: #388E3C;{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow" style="margin-bottom: 20px;">
+        <div class="card-body">
+            <form method="GET" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <input type="text" name="search" class="form-control" placeholder="ابحث عن الرمز أو اسم المريض" value="{{ search_query or '' }}">
+                </div>
+                <button type="submit" class="btn" style="background-color: #43A047; color: white;">بحث</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>الرمز</th>
+                            <th>اسم المريض</th>
+                            <th>تاريخ الإصدار</th>
+                            <th>المستشفى</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leaves %}
+                        <tr>
+                            <td><code>{{ leave.random_code }}</code></td>
+                            <td>{{ leave.patient_name }}</td>
+                            <td>{{ leave.issue_date }}</td>
+                            <td>{{ leave.hospital_name }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_record', record_id=leave.id) }}" class="btn btn-sm btn-outline-info">تعديل</a>
+                                {% if leave.image_path %}
+                                <a href="{{ url_for('static', filename=leave.image_path) }}" target="_blank" class="btn btn-sm btn-outline-secondary">الصورة</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center;">لا توجد سجلات حالياً.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

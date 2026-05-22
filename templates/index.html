@@ -12,9 +12,14 @@
         <div class="container header-content">
             <h1>تطبيق إنشاء تقارير الإجازات المرضية</h1>
             <nav class="top-nav">
+                <a href="{{ url_for('index') }}">الرئيسية</a>
                 <a href="{{ url_for('form') }}">إنشاء تقرير</a>
-                {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">لوحة الإدارة</a>{% endif %}
-                <a href="{{ url_for('logout') }}">تسجيل الخروج</a>
+                <a href="{{ url_for('my_records') }}">سجلاتي</a>
+                {% if g.user and g.user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">الإدارة</a>
+                <a href="{{ url_for('admin_records') }}">كل السجلات</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">خروج</a>
             </nav>
         </div>
     </header>
@@ -31,9 +36,39 @@
             <p>يمكنك إنشاء تقرير جديد، تحويل التاريخ من الهجري إلى الميلادي والعكس، وترجمة الحقول العربية إلى الإنجليزية قبل توليد التقرير.</p>
             <div class="actions">
                 <a href="{{ url_for('form') }}" class="btn">إنشاء تقرير جديد</a>
-                {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin_users') }}" class="btn btn-secondary">إدارة المستخدمين</a>{% endif %}
+                <a href="{{ url_for('my_records') }}" class="btn btn-info">عرض سجلاتي</a>
             </div>
         </div>
+
+        {% if recent_leaves %}
+        <div class="recent-records mt-5">
+            <h3>آخر السجلات المضافة</h3>
+            <div class="table-responsive">
+                <table class="table" style="width:100%; border-collapse: collapse; margin-top: 15px;">
+                    <thead>
+                        <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                            <th style="padding: 12px; text-align: right;">الرمز</th>
+                            <th style="padding: 12px; text-align: right;">المريض</th>
+                            <th style="padding: 12px; text-align: right;">التاريخ</th>
+                            <th style="padding: 12px; text-align: right;">الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in recent_leaves %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 12px;"><code>{{ leave.random_code }}</code></td>
+                            <td style="padding: 12px;">{{ leave.patient_name }}</td>
+                            <td style="padding: 12px;">{{ leave.issue_date }}</td>
+                            <td style="padding: 12px;">
+                                <a href="{{ url_for('edit_record', record_id=leave.id) }}" style="color: #17a2b8; text-decoration: none;">تعديل</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
     </main>
     <footer class="footer">
         <div class="container"><p>تطبيق تقرير الإجازة المرضية &copy; 2026</p></div>

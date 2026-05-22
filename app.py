@@ -84,6 +84,35 @@ def init_db():
         )
         """
     )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sick_leaves (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            random_code TEXT NOT NULL UNIQUE,
+            patient_name TEXT NOT NULL,
+            patient_name_en TEXT,
+            id_number TEXT,
+            employer TEXT,
+            medical_file_number TEXT,
+            admission_date TEXT,
+            admission_date_en TEXT,
+            discharge_date TEXT,
+            discharge_date_en TEXT,
+            issue_date TEXT,
+            hospital_name TEXT,
+            hospital_name_en TEXT,
+            physician_name TEXT,
+            physician_name_en TEXT,
+            physician_title TEXT,
+            physician_title_en TEXT,
+            license_number TEXT,
+            image_path TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+        """
+    )
     count = db.execute("SELECT COUNT(*) AS count FROM users").fetchone()["count"]
     if count == 0:
         now = datetime.utcnow().isoformat(timespec="seconds")
@@ -258,6 +287,53 @@ GLOSSARY = {
     "مجمع طبي": "Medical Complex",
     "مركز صحي": "Health Center",
     "وزارة الصحة": "Ministry of Health",
+    "إجازة مرضية": "Sick Leave",
+    "تقرير طبي": "Medical Report",
+    "مستشفى الملك فهد": "King Fahd Hospital",
+    "مستشفى الملك فيصل": "King Faisal Hospital",
+    "جامعي": "University",
+    "حكومي": "Government",
+    "خاص": "Private",
+    "عسكري": "Military",
+    "قسم الطوارئ": "Emergency Department",
+    "العيادات الخارجية": "Outpatient Clinics",
+    "تنويم": "Admission",
+    "خروج": "Discharge",
+    "الرياض": "Riyadh",
+    "جدة": "Jeddah",
+    "الدمام": "Dammam",
+    "مكة المكرمة": "Makkah",
+    "المدينة المنورة": "Madinah",
+    "طبيب أسنان": "Dentist",
+    "جراح": "Surgeon",
+    "أخصائي قلب": "Cardiologist",
+    "أخصائي أطفال": "Pediatrician",
+    "أخصائي نساء": "Obstetrician",
+    "أخصائي عيون": "Ophthalmologist",
+    "أخصائي أنف وأذن": "ENT Specialist",
+    "أخصائي جلدية": "Dermatologist",
+    "أخصائي نفسية": "Psychiatrist",
+    "أخصائي عظام": "Orthopedist",
+    "أخصائي أعصاب": "Neurologist",
+    "أخصائي معدة": "Gastroenterologist",
+    "أخصائي كلى": "Nephrologist",
+    "أخصائي صدرية": "Pulmonologist",
+    "ممرضة": "Nurse",
+    "ممرض": "Nurse",
+    "فني طبي": "Medical Technician",
+    "موظف إداري": "Administrative Staff",
+    "مدير المستشفى": "Hospital Director",
+    "رئيس القسم": "Department Head",
+    "رقم الهوية": "ID Number",
+    "جهة العمل": "Employer",
+    "عدد الأيام": "Number of Days",
+    "تاريخ الدخول": "Admission Date",
+    "تاريخ الخروج": "Discharge Date",
+    "تاريخ الإصدار": "Issue Date",
+    "اسم الطبيب": "Physician Name",
+    "مسمى الطبيب": "Physician Title",
+    "رقم الترخيص": "License Number",
+    "الملف الطبي": "Medical File",
 }
 
 ARABIC_TRANSLITERATION = {
@@ -346,7 +422,122 @@ def logout():
 @app.route("/")
 @login_required
 def index():
-    return render_template("index.html")
+    db = get_db()
+    # جلب آخر 5 سجلات للمستخدم الحالي
+    recent_leaves = db.execute(
+        "SELECT * FROM sick_leaves WHERE user_id = ? ORDER BY created_at DESC LIMIT 5",
+        (g.user["id"],)
+    ).fetchall()
+    return render_template("index.html", recent_leaves=recent_leaves)
+
+@app.route("/my-records")
+@login_required
+def my_records():
+    db = get_db()
+    leaves = db.execute(
+        "SELECT * FROM sick_leaves WHERE user_id = ? ORDER BY created_at DESC",
+        (g.user["id"],)
+    ).fetchall()
+    return render_template("my_records.html", leaves=leaves)
+
+@app.route("/admin/records")
+@admin_required
+def admin_records():
+    db = get_db()
+    search_query = request.args.get("search", "").strip()
+    filter_user = request.args.get("user", "").strip()
+    
+    query = "SELECT sl.*, u.username, u.full_name as user_full_name FROM sick_leaves sl JOIN users u ON sl.user_id = u.id WHERE 1=1"
+    params = []
+    
+    if search_query:
+        query += " AND (sl.patient_name LIKE ? OR sl.random_code LIKE ? OR sl.id_number LIKE ?)"
+        params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+    
+    if filter_user:
+        query += " AND u.id = ?"
+        params.append(filter_user)
+    
+    query += " ORDER BY sl.created_at DESC"
+    leaves = db.execute(query, params).fetchall()
+    users = db.execute("SELECT id, full_name FROM users WHERE role = 'user' ORDER BY full_name").fetchall()
+    
+    return render_template("admin/records.html", leaves=leaves, users=users, search_query=search_query, filter_user=filter_user)
+
+@app.route("/admin/records/export")
+@admin_required
+def export_records():
+    import csv
+    from io import StringIO
+    
+    db = get_db()
+    leaves = db.execute(
+        "SELECT sl.*, u.username, u.full_name as user_full_name FROM sick_leaves sl JOIN users u ON sl.user_id = u.id ORDER BY sl.created_at DESC"
+    ).fetchall()
+    
+    output = StringIO()
+    writer = csv.writer(output)
+    headers = ["المستخدم", "الاسم الكامل", "الرمز", "اسم المريض", "رقم الهوية", "المستشفى", "الطبيب", "التاريخ"]
+    writer.writerow(headers)
+    
+    for leave in leaves:
+        writer.writerow([
+            leave["username"],
+            leave["user_full_name"],
+            leave["random_code"],
+            leave["patient_name"],
+            leave["id_number"],
+            leave["hospital_name"],
+            leave["physician_name"],
+            leave["issue_date"]
+        ])
+    
+    from flask import Response
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment;filename=sick_leaves_records.csv"}
+    )
+
+@app.route("/edit-record/<int:record_id>", methods=["GET", "POST"])
+@login_required
+def edit_record(record_id):
+    db = get_db()
+    # التأكد من أن السجل يخص المستخدم أو أن المستخدم مسؤول
+    if g.user["role"] == "admin":
+        record = db.execute("SELECT * FROM sick_leaves WHERE id = ?", (record_id,)).fetchone()
+    else:
+        record = db.execute("SELECT * FROM sick_leaves WHERE id = ? AND user_id = ?", (record_id, g.user["id"])).fetchone()
+    
+    if not record:
+        flash("السجل غير موجود أو لا تملك صلاحية تعديله.", "error")
+        return redirect(url_for("my_records"))
+        
+    if request.method == "POST":
+        # منطق التحديث هنا (مشابه لـ submit_form ولكن تحديث بدلاً من إضافة)
+        # للتبسيط، سنقوم بتحديث البيانات الأساسية فقط في قاعدة البيانات
+        # إعادة توليد الملف تتطلب منطقاً أكثر تعقيداً، سنركز على تحديث البيانات أولاً
+        try:
+            db.execute(
+                """
+                UPDATE sick_leaves SET 
+                patient_name = ?, id_number = ?, employer = ?, 
+                hospital_name = ?, physician_name = ?
+                WHERE id = ?
+                """,
+                (
+                    request.form.get("name"), request.form.get("id_number"), 
+                    request.form.get("employer"), request.form.get("hospital_name"),
+                    request.form.get("physician_name"), record_id
+                )
+            )
+            db.commit()
+            flash("تم تحديث السجل بنجاح.", "success")
+            return redirect(url_for("my_records"))
+        except Exception as e:
+            flash(f"خطأ أثناء التحديث: {e}", "error")
+            
+    return render_template("edit_record.html", record=record)
 
 
 @app.route("/form")
@@ -478,6 +669,31 @@ def submit_form():
 
         process_pptx(template_path, output_pptx_path, placeholders, full_image_path)
         pdf_success = convert_pptx_to_pdf(output_pptx_path, output_pdf_path)
+
+        # حفظ البيانات في قاعدة البيانات
+        db = get_db()
+        db.execute(
+            """
+            INSERT INTO sick_leaves (
+                user_id, random_code, patient_name, patient_name_en, id_number, employer,
+                medical_file_number, admission_date, admission_date_en, discharge_date,
+                discharge_date_en, issue_date, hospital_name, hospital_name_en,
+                physician_name, physician_name_en, physician_title, physician_title_en,
+                license_number, image_path, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                g.user["id"], form_data["random_code"], form_data["name"], form_data["name_en"],
+                form_data["id_number"], form_data["employer"], form_data["medical_file_number"],
+                form_data["admission_date"], form_data["admission_date_en"],
+                form_data["discharge_date"], form_data["discharge_date_en"],
+                form_data["issue_date_hijri"], form_data["hospital_name"], form_data["hospital_name_en"],
+                form_data["physician_name"], form_data["physician_name_en"],
+                form_data["physician_title"], form_data["physician_title_en"],
+                form_data["license_number"], form_data["image_path"], datetime.now().isoformat()
+            )
+        )
+        db.commit()
 
         return render_template(
             "result.html",
